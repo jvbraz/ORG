@@ -1,0 +1,29 @@
+# matriz linha a linha 16x16
+.data
+	matriz:	.word	0:256	# 16 x 16
+
+.text
+	li	$s0, 16		# número de linhas
+	li	$s1, 16		# número de colunas
+	li	$t0, 0		# inicializo um registrador temporário com 0 para controle da linha
+	li	$t1, 0		# inicializo um registrador temporário com 0 para controle da coluna
+	li	$t2, 0		# valor da iteração
+	
+	loop:
+		# calculo o offset atual -> offset = 4 (tamanho de palavra) * (linha atual * quantidade de colunas + coluna atual)
+		mult	$t0, $s1		# linha atual * quantidade de colunas
+		mflo	$t3
+		add	$t3, $t3, $t1		# + coluna atual
+		sll	$t3, $t3, 2		# x4
+		sw	$t2, matriz($t3)	# armazeno o valor da iteração no elemento atual da matriz
+		addi	$t2, $t2, 1		# incremento o valor que será armazenado
+		
+		addi	$t1, $t1, 1		# incremento o contador de colunas
+		bne	$t1, $s1, loop		# verifico se já estou no fim da linha, caso não esteja, retorno para o início do loop
+		li	$t1, 0			# reseto o contador de coluna
+		addi	$t0, $t0, 1		# incremento o contador de linha
+		bne	$t0, $s0, loop		# verifico se estou no final da coluna, caso não esteja, retorno para o início do loop
+		
+	# encerro o programa
+	li	$v0, 10
+	syscall
